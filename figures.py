@@ -111,13 +111,14 @@ def render(ex, out_dir=MEDIA):
     path = out_dir / f"{ex.id}.gif"
     keys, frames = _timeline(ex)
     tf, scale = _transform(keys, ex.props)
-    imgs = [_draw(f, tf, scale, ex.props, ghost=keys[0]) for f in frames]
-    imgs[0].save(path, save_all=True, append_images=imgs[1:], duration=60, loop=0, optimize=True)
+    imgs = (_draw(f, tf, scale, ex.props, ghost=keys[0]) for f in frames)
+    first = next(imgs)
+    first.save(path, save_all=True, append_images=imgs, duration=60, loop=0, optimize=True)
     return path
 
 
 def render_all():
-    return {ex.id: render(ex) for ex in EXERCISES}
+    return {ex.id: render(ex) for ex in EXERCISES if not gif_path(ex.id).exists()}
 
 
 def gif_path(ex_id):
